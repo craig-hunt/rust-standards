@@ -225,6 +225,16 @@ expect 'a failed copy fails the run and says why' 2 "sed: disk full
 could not read or copy: $(printf '%q' "${WORK}/case/a.md")
 text character check failed on 1 read(s), so this run proves nothing about those files." .
 unset -f sed
+put a.md "${DIRTY}"
+find() {
+  printf '%s\0' "${PWD}/a.md"
+  return 1
+}
+export -f find
+expect 'a walk that fails partway keeps its findings and fails the run' 2 "could not walk every path under: .
+$(at a.md 1 "${BANNED}")
+text character check failed on 1 read(s), so this run proves nothing about those files." .
+unset -f find
 
 # A Windows mount refuses a newline in a name.
 fresh
