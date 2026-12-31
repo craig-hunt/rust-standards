@@ -79,6 +79,14 @@ cargo mutants --package domain --package application --minimum-test-timeout 30 \
   || MUTATION_STATUS=$?
 python3 scripts/mutation_report.py "${MUTATION_THRESHOLD}" "${MUTATION_STATUS}"
 
+# Characters that mark machine drafting, and bytes that are not UTF-8, anywhere
+# in a selected file. Characters only: the text watermark lives in word choice
+# and leaves no character behind, so a pass here says nothing about it. The
+# suite runs first, so a broken check never vouches for the tree.
+announce 'text characters'
+bash "${REPOSITORY_ROOT}/scripts/check-text-characters.test.sh"
+bash "${REPOSITORY_ROOT}/scripts/check-text-characters.sh" "${REPOSITORY_ROOT}"
+
 announce 'dependency audit'
 require cargo-deny audit
 cargo deny --all-features check

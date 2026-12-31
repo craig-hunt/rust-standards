@@ -40,6 +40,13 @@ bash ./scripts/verify-in-docker.sh
 which builds `scripts/toolchain.Dockerfile`, pinning every tool by digest, and
 runs the same `verify.sh` inside it.
 
+The text-character step fails on characters that mark machine drafting, on a NUL
+and on bytes that are not UTF-8. It reads the whole of each file it selects, so a curly
+quote in a string literal or in test data fails it as surely as one in a comment.
+`scripts/check-text-characters.sh` lists the file kinds it selects and the
+generated directories it skips; any other file goes unchecked. It needs bash with
+GNU grep, sed and find.
+
 The checks that need a database and a socket run beside it, because a gate that
 starts containers from inside one would need the daemon socket mounted into it:
 
